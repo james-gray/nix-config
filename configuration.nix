@@ -107,7 +107,6 @@ in
   age = {
     secrets = {
       "backup-b2-env" = { file = ./secrets/backup-b2-env.age; };
-      "bb-env" = { file = ./secrets/bb-env.age; };
       "bandcamp-env" = { file = ./secrets/bandcamp-env.age; };
       "frigate-env" = { file = ./secrets/frigate-env.age; };
       "ipod-env" = { file = ./secrets/ipod-env.age; };
@@ -434,7 +433,6 @@ in
       "NetworkManager-wait-online" = { enable = false; };
       actual = mkDockerComposeService "actual" ./actual/docker-compose.yml;
       bandcamp = mkDockerComposeServiceDetached "bandcamp" ./bandcamp/docker-compose.yml;
-      bb = mkDockerComposeServiceDetached "bb" ./bb/docker-compose.yml;
       christmas-community = mkDockerComposeService "christmas-community" ./christmas-community/docker-compose.yml;
       dashy = mkDockerComposeService "dashy" ./dashy/docker-compose.yml;
       frigate = mkDockerComposeServiceDetached "frigate" ./frigate/docker-compose.yml;
