@@ -1,8 +1,15 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   services.nginx = {
     enable = true;
+    package = pkgs.nginxMainline.overrideAttrs (oldAttrs: rec {
+      version = "1.31.9";
+      src = pkgs.fetchurl {
+        url = "https://nginx.org/download/nginx-${version}.tar.gz";
+        hash = "sha256-oRxe7uLiV/RHjw5kn4SwBAeH0nfS0+UjOVKqa23LgK0=";
+      };
+    });
     sslDhparam = "/tank9000/ds1/nginx/certs/dhparams.pem";
     recommendedProxySettings = true;
     recommendedTlsSettings = true;
@@ -262,8 +269,10 @@
             extraConfig = ''
               # Required for web sockets to function
               proxy_buffering off;
-              proxy_set_header Upgrade $http_upgrade;
-              proxy_set_header Connection "upgrade";
+              # proxyWebsockets already sets these; setting them again made nginx
+              # send "Upgrade: websocket, websocket", which uvicorn rejects with 426.
+              # proxy_set_header Upgrade $http_upgrade;
+              # proxy_set_header Connection "upgrade";
             '';
           };
         };

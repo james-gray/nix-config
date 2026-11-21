@@ -75,7 +75,8 @@ in
       liquidsoap
       meslo-lgs-nf
       netdata
-      nginx
+      # TODO: Switch this back to nginx once >= 1.31.9 is in mainline
+      config.services.nginx.package
       nodejs_24
       rclone
       sanoid
@@ -238,7 +239,7 @@ in
       environment =
         {
           OLLAMA_API_BASE_URL = "http://192.168.1.156:11434";
-          ENABLE_WEBSOCKET_SUPPORT = "false";
+          ENABLE_WEBSOCKET_SUPPORT = "true";
         }
       ;
     };
@@ -511,6 +512,8 @@ in
       };
       watchtower = mkDockerComposeServiceDetached "watchtower" ./watchtower/docker-compose.yml;
       wordpress = mkDockerComposeServiceDetached "wordpress" ./wordpress/docker-compose.yml;
+      wyoming-piper = mkDockerComposeService "wyoming-piper" ./wyoming-piper/docker-compose.yml;
+      wyoming-whisper = mkDockerComposeService "wyoming-whisper" ./wyoming-whisper/docker-compose.yml;
       zigbee2mqtt = mkDockerComposeServiceDetached "zigbee2mqtt" ./z2mqtt/docker-compose.yml;
       zfs-prune-snapshots = {
         serviceConfig = {

@@ -96,3 +96,10 @@ cameras:
 version: 0.18-0
 detect:
   enabled: true
+genai:
+  ollama:
+    provider: ollama
+    base_url: http://192.168.1.156:11434
+    model: gemma4:latest
+    roles:
+      - chat

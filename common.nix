@@ -57,11 +57,11 @@
   };
 
   services = {
-    # Tailscale mesh network
-    tailscale = {
-      enable = true;
-      useRoutingFeatures = "server";
-    };
+    # Tailscale mesh network (disabled 2026-10-26)
+    # tailscale = {
+    #   enable = true;
+    #   useRoutingFeatures = "server";
+    # };
   };
 
   time = { timeZone = "America/Vancouver"; };

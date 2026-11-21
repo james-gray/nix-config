@@ -1,0 +1,15 @@
+services:
+  wyoming-whisper:
+    container_name: wyoming-whisper
+    image: rhasspy/wyoming-whisper:latest
+    restart: unless-stopped
+    environment:
+      - TZ=America/Vancouver
+    command: >
+      --model small-int8
+      --language en
+      --beam-size 1
+    volumes:
+      - /tank9000/ds1/wyoming-whisper:/data
+    ports:
+      - "10300:10300"

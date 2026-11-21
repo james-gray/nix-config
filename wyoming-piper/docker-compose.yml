@@ -1,0 +1,14 @@
+services:
+  wyoming-piper:
+    container_name: wyoming-piper
+    image: rhasspy/wyoming-piper:latest
+    restart: unless-stopped
+    environment:
+      - TZ=America/Vancouver
+    command: >
+      --voice en_US-lessac-medium
+      --length-scale 0.85
+    volumes:
+      - /tank9000/ds1/wyoming-piper:/data
+    ports:
+      - "10200:10200"
