@@ -356,6 +356,15 @@ in
         hourly = 24;
         daily = 7;
       };
+      # Skip frigate
+      datasets."tank9000/ds1/frigate" = {
+        autosnap = false;
+        autoprune = true;
+        hourly = 0;
+        daily = 0;
+        monthly = 0;
+        yearly = 0;
+      };
     };
 
     # Syncoid ZFS dataset replication
@@ -392,6 +401,7 @@ in
       commands."tank9000" = {
         source = "tank9000/ds1";
         target = "backup9000/ds1";
+        extraArgs = [ "--exclude=/frigate$" ];
       };
       commands."timemachine" = {
         source = "tank9000/timemachine";
@@ -519,8 +529,8 @@ in
           Group = "root";
           Type = "oneshot";
         };
-        path = with pkgs; [ pkgs.openssh ];
-        script = "zfs-prune-snapshots 1w";
+        path = with pkgs; [ pkgs.openssh pkgs.zfs pkgs.zfs-prune-snapshots ];
+        script = "zfs-prune-snapshots 3M backup9000";
       };
     };
     # Disable sleep! Servers can sleep when they're dead!

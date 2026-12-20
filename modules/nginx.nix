@@ -10,7 +10,7 @@
         hash = "sha256-oRxe7uLiV/RHjw5kn4SwBAeH0nfS0+UjOVKqa23LgK0=";
       };
     });
-    sslDhparam = "/tank9000/ds1/nginx/certs/dhparams.pem";
+    #sslDhparam = "/tank9000/ds1/nginx/certs/dhparams.pem";
     recommendedProxySettings = true;
     recommendedTlsSettings = true;
 

@@ -9,7 +9,6 @@
       git
       htop
       neovim
-      nixfmt-classic
       rsync
       tmux
       unzip
