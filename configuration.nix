@@ -404,10 +404,11 @@ in
         target = "backup9000/ds1";
         extraArgs = [ "--exclude=/frigate$" ];
       };
-      commands."timemachine" = {
-        source = "tank9000/timemachine";
-        target = "backup9000/timemachine";
-      };
+      # Retired: Mac Time Machine target is already a backup.
+      # commands."timemachine" = {
+      #   source = "tank9000/timemachine";
+      #   target = "backup9000/timemachine";
+      # };
     };
 
     zfs = { autoScrub.enable = true; };
