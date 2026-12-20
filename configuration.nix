@@ -22,6 +22,7 @@ in
     ./home.nix
     ./common.nix
     ./modules/nginx.nix
+    ./modules/backup-monitoring.nix
   ];
 
   nixpkgs.config.permittedInsecurePackages = [

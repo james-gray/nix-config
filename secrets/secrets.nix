@@ -29,4 +29,5 @@ in
   "scrutiny-config.age".publicKeys = users ++ systems;
   "wifi-password.age".publicKeys = users ++ systems;
   "radio-env.age".publicKeys = users ++ systems;
+  "pushover-env.age".publicKeys = users ++ systems;
 }
