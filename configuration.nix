@@ -23,6 +23,7 @@ in
     ./common.nix
     ./modules/nginx.nix
     ./modules/backup-monitoring.nix
+    ./modules/zfs-layout-dump.nix
   ];
 
   nixpkgs.config.permittedInsecurePackages = [
