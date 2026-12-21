@@ -14,9 +14,9 @@
   </limits>
 
   <authentication>
-    <source-password>supersecretpw</source-password>
+    <source-password>REDACTED — real config lives in secrets/icecast-config.age</source-password>
     <admin-user>admin</admin-user>
-    <admin-password>supersecretpw</admin-password>
+    <admin-password>REDACTED — real config lives in secrets/icecast-config.age</admin-password>
   </authentication>
 
   <hostname>localhost</hostname>

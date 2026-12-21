@@ -30,4 +30,5 @@ in
   "wifi-password.age".publicKeys = users ++ systems;
   "radio-env.age".publicKeys = users ++ systems;
   "pushover-env.age".publicKeys = users ++ systems;
+  "icecast-config.age".publicKeys = users ++ systems;
 }

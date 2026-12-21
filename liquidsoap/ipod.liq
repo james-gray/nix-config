@@ -3,7 +3,7 @@
 let navidrome_url  = "https://ipod.jgray.me"
 let navidrome_user = environment.get("ND_USER")
 let navidrome_pass = environment.get("ND_PASS")
-let icecast_pass = "supersecretpw"
+let icecast_pass = environment.get("ICECAST_SOURCE_PASSWORD")
 
 def fetch_random_song() =
   auth = make_auth(navidrome_user, navidrome_pass)

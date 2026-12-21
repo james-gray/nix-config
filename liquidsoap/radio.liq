@@ -1,7 +1,7 @@
 let navidrome_url  = environment.get("ND_URL")
 let navidrome_user = environment.get("ND_USER")
 let navidrome_pass = environment.get("ND_PASS")
-let icecast_pass = "supersecretpw"
+let icecast_pass = environment.get("ICECAST_SOURCE_PASSWORD")
 
 album_queue = ref([])
 

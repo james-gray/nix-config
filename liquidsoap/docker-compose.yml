@@ -49,4 +49,4 @@ services:
     env_file:
       - /run/agenix/radio-env
     volumes:
-      - /home/jamesgray/code/nix-config/liquidsoap/icecast.xml:/etc/icecast2/icecast.xml:ro
+      - /run/agenix/icecast-config:/etc/icecast2/icecast.xml:ro
