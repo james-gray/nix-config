@@ -472,6 +472,8 @@ in
           Group = "root";
           Type = "oneshot";
         };
+        # Backstop if the script is SIGKILLed (stop timeout, OOM) before its trap runs
+        serviceConfig.ExecStopPost = "-${pkgs.docker}/bin/docker exec -u www-data nextcloud-aio-nextcloud php occ maintenance:mode --off";
         path = with pkgs; [ pkgs.rclone pkgs.docker ];
         script = ''
           /home/jamesgray/code/nix-config/nextcloud/backup-b2.sh
