@@ -19,6 +19,12 @@ let
 
   markedUnits = [ "syncoid-tank9000" ];
 
+  # Immich's built-in nightly pg_dump (Admin > Settings > Backup). It lands
+  # inside mediaLocation, so ZFS snapshots, syncoid and the B2 sync all carry
+  # it — but nothing alerts if it stops, or if it's disabled in the UI.
+  immichBackupDir = "/tank9000/ds1/immich/backups";
+  immichBackupMinBytes = 1024 * 1024;
+
   notifyOnFailure = { onFailure = [ "pushover-notify@%n.service" ]; };
 
   # "+" runs outside the sandbox; syncoid's ProtectSystem=strict makes /var/lib
@@ -79,7 +85,7 @@ in
           Group = "root";
           EnvironmentFile = config.age.secrets."pushover-env".path;
         };
-        path = with pkgs; [ zfs curl coreutils ];
+        path = with pkgs; [ zfs curl coreutils findutils ];
         script = ''
           set -uo pipefail
 
@@ -97,6 +103,21 @@ in
               problems="$problems; $unit last succeeded ''${age_h}h ago (limit ${toString maxSuccessAgeHours}h)"
             fi
           done
+
+          # Newest Immich DB dump: must exist, be fresh, and not be a stub.
+          newest=$(find ${immichBackupDir} -maxdepth 1 -type f -name '*.sql.gz' \
+                     -printf '%T@ %s %p\n' 2>/dev/null | sort -n | tail -1 || true)
+          if [ -z "$newest" ]; then
+            problems="$problems; no Immich DB dumps in ${immichBackupDir}"
+          else
+            read -r mtime size _ <<< "$newest"
+            age_h=$(( ( now - ''${mtime%.*} ) / 3600 ))
+            if [ "$age_h" -gt ${toString maxSuccessAgeHours} ]; then
+              problems="$problems; newest Immich DB dump is ''${age_h}h old (limit ${toString maxSuccessAgeHours}h)"
+            elif [ "$size" -lt ${toString immichBackupMinBytes} ]; then
+              problems="$problems; newest Immich DB dump is only ''${size} bytes"
+            fi
+          fi
 
           # Snapshot listing can block for minutes under load; zpool get stays
           # fast. Treat a timeout as unknown rather than failing.
