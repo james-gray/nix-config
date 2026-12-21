@@ -23,17 +23,60 @@
     '';
 
     virtualHosts = let
+      # Group A (cert.pem) is proxied by Cloudflare, so only Cloudflare should
+      # reach it directly — otherwise the WAF is bypassable via the origin IP.
+      # https://www.cloudflare.com/ips-v4 — refresh if public vhosts start 403ing.
+      cloudflareOnly = ''
+        allow 173.245.48.0/20;   allow 103.21.244.0/22;
+        allow 103.22.200.0/22;   allow 103.31.4.0/22;
+        allow 141.101.64.0/18;   allow 108.162.192.0/18;
+        allow 190.93.240.0/20;   allow 188.114.96.0/20;
+        allow 197.234.240.0/22;  allow 198.41.128.0/17;
+        allow 162.158.0.0/15;    allow 104.16.0.0/13;
+        allow 104.24.0.0/14;     allow 172.64.0.0/13;
+        allow 131.0.72.0/22;
+        allow 2400:cb00::/32;    allow 2606:4700::/32;
+        allow 2803:f800::/32;    allow 2405:b500::/32;
+        allow 2405:8100::/32;    allow 2a06:98c0::/29;
+        allow 2c0f:f248::/32;
+        allow 192.168.1.0/24;    allow 192.168.200.0/24;
+        allow 127.0.0.1;         allow 172.16.0.0/12;
+        deny all;
+      '';
+
+      # Group B (letsencrypt cert) is internal: LAN + wireguard only.
+      internalOnly = ''
+        allow 192.168.1.0/24;
+        allow 192.168.200.0/24;
+        # Uptime Kuma and other containers reach these over the docker bridge
+        # (172.18.0.x); without this every monitor 403s.
+        allow 127.0.0.1;
+        allow 172.16.0.0/12;
+        deny all;
+      '';
+
       SSL = {
         forceSSL = true;
         sslCertificate = "/tank9000/ds1/nginx/certs/cert.pem";
         sslCertificateKey = "/tank9000/ds1/nginx/certs/key.pem";
+        extraConfig = cloudflareOnly;
       };
       LETSENCRYPT_SSL = {
         forceSSL = true;
         sslCertificate = "/tank9000/ds1/nginx/certs/letsencrypt-cert.pem";
         sslCertificateKey = "/tank9000/ds1/nginx/certs/letsencrypt-key.pem";
+        extraConfig = internalOnly;
       };
     in {
+      # Without this, the first vhost defined answers an unmatched Host, which
+      # meant a bare request to the origin IP reached the AdGuard admin UI.
+      "_" = {
+        default = true;
+        addSSL = true;
+        sslCertificate = "/tank9000/ds1/nginx/certs/letsencrypt-cert.pem";
+        sslCertificateKey = "/tank9000/ds1/nginx/certs/letsencrypt-key.pem";
+        extraConfig = "return 444;";
+      };
       "adguard.jgray.me" = ( LETSENCRYPT_SSL // { locations."/".proxyPass = "http://127.0.0.1:3000"; });
       "jgray.me" = ( SSL // { locations."/".proxyPass = "http://127.0.0.1:380/"; });
       "dashy.jgray.me" = ( LETSENCRYPT_SSL // { locations."/".proxyPass = "http://127.0.0.1:28080"; });
@@ -132,7 +175,9 @@
       "ipod.jgray.me" = ( SSL // { locations."/".proxyPass = "http://127.0.0.1:14533/"; });
 
       "jellyfin.jgray.me" = ( SSL // {
-        extraConfig = ''
+        # Concatenated, not merged: this vhost-level extraConfig would
+        # otherwise override the ACL that SSL sets.
+        extraConfig = cloudflareOnly + ''
           if ($scheme = "http") {
               return 301 https://$host$request_uri;
           }
@@ -205,7 +250,8 @@
       "music.jgray.me" = ( SSL // { locations."/".proxyPass = "http://127.0.0.1:24533/"; });
 
       "nextcloud.jgray.me" = ( SSL // {
-        extraConfig = ''
+        # Concatenated, not merged — see jellyfin above.
+        extraConfig = cloudflareOnly + ''
           if ($scheme = "http") {
               return 301 https://$host$request_uri;
           }
