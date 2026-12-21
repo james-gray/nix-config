@@ -121,7 +121,7 @@ in
       "wordpress-env" = { file = ./secrets/wordpress-env.age; };
       "scrutiny-config" = { file = ./secrets/scrutiny-config.age; };
       "radio-env" = { file = ./secrets/radio-env.age; };
-      "icecast-config" = { file = ./secrets/icecast-config.age; };
+      "icecast-config" = { file = ./secrets/icecast-config.age; mode = "0444"; };
     };
   };
 
