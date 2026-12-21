@@ -46,8 +46,6 @@ cleanup() {
   exit "$status"
 }
 trap cleanup EXIT
-# Without this, `systemctl stop` kills the script without running the EXIT trap
-trap 'exit 143' TERM INT HUP
 
 # Put NextCloud into maintenance mode.
 # This ensures consistency between the database and data directory.
